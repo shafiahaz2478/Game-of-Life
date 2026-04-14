@@ -66,13 +66,24 @@ def next_board(board):
 
     return next_board
 
+def load_board_state(filename):
+    board = []
+    with open(filename, 'r') as f:
+        i = -1
+        for line in f:
+            i += 1
+            board.append([])
+            line = line.strip()
+            for char in line:
+                char = int(char)
+
+                board[i].append(char)
+    return board
 
 
 
+life_board = load_board_state('toad.txt')
 
-life_board = rand_state(51, 90)
-
-#
 render(life_board)
 for i in range(1000):
     life_board = next_board(life_board)
