@@ -1,6 +1,7 @@
 import random
-import os
 import time
+import numpy as np
+import copy
 
 def rand_state(height, width):
     board = []
@@ -28,43 +29,37 @@ def render(board):
                 print("#", end=" ")
         print("\b|\n", end="")
 
-def is_alive(board, i , j):
-
-    if 0 <= i < len(board):
-        if 0 <= j < len(board[i]):
-            if board[i][j] == 1:
-                return True
-    return False
 
 
 def next_board(board):
-    next_board = board[:]
-    for i in range(len(board)):
-        for j in range(len(board[i])):
-            num = board[i][j]
+    new_board = copy.deepcopy(board)
+    rows = len(board)
+    cols = len(board[0])
+
+    for i in range(rows):
+        for j in range(cols):
             live_neighbors = 0
-            for k in range(3):
-                for l in range(3):
-                    if k == 1 and l == 1:
+            for k in range(-1, 2):
+                for l in range(-1, 2):
+                    if k == 0 and l == 0:
                         continue
-                    if is_alive(next_board, i + k - 1, j + l - 1):
-                        live_neighbors += 1
 
-            if num == 0:
+                    ni, nj = i + k, j + l
+                    if 0 <= ni < rows and 0 <= nj < cols:
+                        if board[ni][nj] == 1:
+                            live_neighbors += 1
+
+            current_cell = board[i][j]
+
+            if current_cell == 1:
+                if live_neighbors < 2 or live_neighbors > 3:
+                    new_board[i][j] = 0
+                else:
+                    new_board[i][j] = 1
+            else:
                 if live_neighbors == 3:
-                    next_board[i][j] = 1
-                continue
-
-            if live_neighbors == 0 or live_neighbors == 1:
-                next_board[i][j] = 0
-
-            if live_neighbors == 2 or live_neighbors == 3:
-                next_board[i][j] = 1
-
-            if live_neighbors > 3:
-                next_board[i][j] = 0
-
-    return next_board
+                    new_board[i][j] = 1
+    return new_board
 
 def load_board_state(filename):
     board = []
@@ -80,11 +75,35 @@ def load_board_state(filename):
                 board[i].append(char)
     return board
 
+def put_in_another_one(small_board, R , C):
+    board = np.zeros((R,C))
+    r = len(small_board)
+    c = len(small_board[0])
+    y_start = (R - r) // 2
+    x_start = (C - c) // 2
 
+    y_end = y_start + r
+    x_end = x_start + c
+
+    board[y_start:y_end, x_start:x_end] = small_board
+
+    return board
+glider_gun =\
+[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],
+ [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0],
+ [0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1],
+ [0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1],
+ [1,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+ [1,1,0,0,0,0,0,0,0,0,1,0,0,0,1,0,1,1,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0],
+ [0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],
+ [0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+ [0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]
 
 life_board = load_board_state('toad.txt')
+life_board = put_in_another_one(glider_gun, 51, 90)
 
 render(life_board)
+
 for i in range(1000):
     life_board = next_board(life_board)
     render(life_board)
