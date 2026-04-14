@@ -1,4 +1,6 @@
 import random
+import os
+import time
 
 def rand_state(height, width):
     board = []
@@ -6,7 +8,7 @@ def rand_state(height, width):
         board.append([])
         for j in range(width):
             rand = random.random()
-            if rand < 0.65:
+            if rand < 0.9:
                 board[i].append(0)
             else:
                 board[i].append(1)
@@ -15,18 +17,21 @@ def rand_state(height, width):
     return board
 
 def render(board):
+    print("\033c", end="")
+    time.sleep(0.1)
     for row in board:
-        print("|", end="")
+        print("|", end=" ")
         for col in row:
             if col == 0:
-                print(" ", end="\t")
+                print(" ", end=" ")
             else:
-                print("#", end="\t")
-        print("|\n", end="")
+                print("#", end=" ")
+        print("\b|\n", end="")
 
 def is_alive(board, i , j):
+
     if 0 <= i < len(board):
-        if 0 <= j < len(board):
+        if 0 <= j < len(board[i]):
             if board[i][j] == 1:
                 return True
     return False
@@ -34,7 +39,6 @@ def is_alive(board, i , j):
 
 def next_board(board):
     next_board = board[:]
-    print("hello",next_board)
     for i in range(len(board)):
         for j in range(len(board[i])):
             num = board[i][j]
@@ -66,9 +70,10 @@ def next_board(board):
 
 
 
-life_board = rand_state(10, 10)
+life_board = rand_state(51, 90)
 
 #
-# render(life_board)
-#
-# render(next_board(life_board))
+render(life_board)
+for i in range(1000):
+    life_board = next_board(life_board)
+    render(life_board)
